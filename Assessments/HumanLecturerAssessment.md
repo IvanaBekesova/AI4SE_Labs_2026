@@ -46,3 +46,18 @@
 | OS8. Completeness - Make sure not to ignore requirements from the input documents | Yes | 0.33 | |
 | OS9. Blacklist - if an identified requirement is discarded because it is confiting, or nonsensical, it should also be recorded in separate section with explanation why it was discarded | Yes | 0.33 | |
 
+# Week 05 Designing
+- Awarded: 4.5b out of 5b
+- Commentary: Breakdown below
+
+## Task 1
+- Awarded: 1.5b
+- Commentary: I appreciate that you try to understand the architecture flows via example use cases (I prefer this approach in several situations, too), then discuss weaknesses and edge cases; I believe you/LLM translated 'atomic' operation/transaction as 'atomova' - Slovak custom is to use 'atomicka'; the depth is very nice
+
+## Task 2
+- Awarded: 1b
+- Commentary: ADR is nice and structured, but I'm not seeing one important part in it - reason, why the decision was made the way it was
+
+## Task 3
+- Awarded: 2b
+- Commentary: at the beginning of report you mention that working with skill was faster - great, this is the expected outcome - you do not need to tell your harness everything, because it is already told in the skills, so you should be able to communicate even complex things plainly; the fact that you see more quality in output means that this concrete skill is of good quality - your LLM understood what skill needs to be like for it to be helpful to it; skills are usually made in english (it is of course allright to make them Slovak if you communicate in Slovak and want to create Slovak artifacts), because Slovak comes with one disadvantage - your harness will sometimes search for relevant files (skills included) with grep and similar tools, Slovak complicates it because of our extra characters (áčľľťžýáí...) and rich morphology (sklonovanie, ...) - hard to grep a word when it has 10+ forms -> but good that you mitigate this by including description in English; the habit of storing completed (complex) tasks/sessions as skills and reusing them can help you create your own personal toolbox you can rely on
