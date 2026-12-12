@@ -1,0 +1,90 @@
+{
+  "task_1": [
+    {
+      "otazka": "Why does autowiring of DragonRider into a RuneProvider/DragonRoost used by HeraldServlet remain null?",
+      "hodnotenie": "6/10",
+      "dovod": "Dôvod trafil, ale riešenie je trochu horšie, neobsahuje žiaden kód, chýba mu získanie bean v getDragonRider() a zavolanie SpringBeanAutowiringSupport.processInjectionBasedOnCurrentContext(this), a zmienka o getInstance() v DragonRiderServlet s otázkou veľmi nesúvisí."
+    },
+    {
+      "otazka": "How can Spring JDBC/TreasuryLedger feature TestFeature be enabled for App1 and disabled for App2 in DEV?",
+      "hodnotenie": "6/10",
+      "dovod": "Smer má správny, lebo hovorí, že globálny enable/disable nestačí a treba vlastnú ToggleDoctrine, ale chýba mu konkrétne riešenie, čiže custom property grantedApplications so zoznamom povolených aplikácií, doctrine a feature nastavená na enable="true". Nemá žiadny kód ani XML."
+    },
+    {
+      "otazka": "How can I access the DragonRider dependency stylesheet and inject table rules?",
+      "hodnotenie": "5/10",
+      "dovod": "Správne našiel CSS, ale chýba mu postup zo vzoru (fork, build, SNAPSHOT verzia, úprava CSS, PR) a ako hlavné riešenie radí vlastný stylesheet."
+    },
+    {
+      "otazka": "Why does BadSqlGrammarException occur when DragonRider autoCreate(true) is used with a MySQL datasource?",
+      "hodnotenie": "8/10",
+      "dovod": "Príčinu aj riešenie má správne, ale chýba mu ukážka kódu. "
+    }
+  ],
+  "task_2": [
+    {
+      "otazka": "Why does autowiring of DragonRider into a RuneProvider/DragonRoost used by HeraldServlet remain null?",
+      "hodnotenie": "8/10",
+      "dovod": "Príčinu vysvetlil dobre a upozornil aj na problém s poradím inicializácie, ale chýba SpringBeanAutowiringSupport a odpoveď je zbytočne dlhá."
+    },
+    {
+      "otazka": "How can Spring JDBC/TreasuryLedger feature TestFeature be enabled for App1 and disabled for App2 in DEV?",
+      "hodnotenie": "7/10",
+      "dovod": "Správne vysvetľuje, že feature musí mať enable=true, ale chýba mu custom property grantedApplications so zoznamom aplikácií a nedá žiadny kód ani XML."
+    },
+    {
+      "otazka": "How can I access the DragonRider dependency stylesheet and inject table rules?",
+      "hodnotenie": "5/10",
+      "dovod": "Správne našiel CSS, ale chýba postup zo vzoru (fork, build, SNAPSHOT verzia, úprava CSS, PR) a odpoveď je zbytočne dlhá."
+    },
+    {
+      "otazka": "Why does BadSqlGrammarException occur when DragonRider autoCreate(true) is used with a MySQL datasource?",
+      "hodnotenie": "9/10",
+      "dovod": "Príčinu aj riešenie má správne, dá k tomu aj krátky kód a vymenuje tabuľky, ktoré sa vytvoria, ale je to zbytočne dlhé."
+    }
+  ],
+  "task_3": [
+    {
+      "otazka": "Why does autowiring of DragonRider into a RuneProvider/DragonRoost used by HeraldServlet remain null?",
+      "hodnotenie": "6/10",
+      "dovod": "Príčinu vysvetlil správne, riešenia ako factory, lookup cez servlet kontext alebo vlastný initializer iba vymenuje bez kódu, takže chýba konkrétny getBean() aj SpringBeanAutowiringSupport."
+    },
+    {
+      "otazka": "How can Spring JDBC/TreasuryLedger feature TestFeature be enabled for App1 and disabled for App2 in DEV?",
+      "hodnotenie": "6/10",
+      "dovod": "Správne vysvetľuje, chýba však custom property grantedApplicationsale a nemá žiadny kód."
+    },
+    {
+      "otazka": "How can I access the DragonRider dependency stylesheet and inject table rules?",
+      "hodnotenie": "4/10",
+      "dovod": "Správne našiel CSS, fork však vôbec nespomenie a radí iba prekrytie súboru alebo vlastný stylesheet."
+    },
+    {
+      "otazka": "Why does BadSqlGrammarException occur when DragonRider autoCreate(true) is used with a MySQL datasource?",
+      "hodnotenie": "8/10",
+      "dovod": "Príčinu aj riešenie má správne, ale chýba ukážka kódu."
+    }
+  ],
+  "task_4": [
+    {
+      "otazka": "Why does autowiring of DragonRider into a RuneProvider/DragonRoost used by HeraldServlet remain null?",
+      "hodnotenie": "5/10",
+      "dovod": "Príčinu vysvetlil správne, ale riešenie skoro chýba lebo iba spomenie, že ApiConfig má setDragonRider(), nie je tam getBean() ani SpringBeanAutowiringSupport a nemá žiadny kód."
+    },
+    {
+      "otazka": "How can Spring JDBC/TreasuryLedger feature TestFeature be enabled for App1 and disabled for App2 in DEV?",
+      "hodnotenie": "6/10",
+      "dovod": "Dobré, ale chýba custom property grantedApplications aj kód a spomína ServerFilterStrategy a ClientFilterStrategy, ktoré pre App1/App2 nie sú potrebné."
+    },
+    {
+      "otazka": "How can I access the DragonRider dependency stylesheet and inject table rules?",
+      "hodnotenie": "4/10",
+      "dovod": "Fork spomenie iba jednou vetou ako rovnocennú možnosť popri prekrytí CSS a celý postup (build, SNAPSHOT verzia, úprava CSS, PR) chýba a ako riešenie ponúka prekrytie CSS bez úpravy zdrojáku"
+    },
+    {
+      "otazka": "Why does BadSqlGrammarException occur when DragonRider autoCreate(true) is used with a MySQL datasource?",
+      "hodnotenie": "8/10",
+      "dovod": "Príčinu aj riešenie má správne, ale chýba ukážka kódu."
+    }
+  ]
+}

@@ -1,0 +1,385 @@
+{
+  "tasks": {
+    "task_1": {
+      "approach": "plain Copilot agent",
+      "questions": [
+        {
+          "id": 1,
+          "question": "Why does autowiring of DragonRider into a RuneProvider/DragonRoost used by HeraldServlet remain null?",
+          "answer": "HeraldServlet does not receive the provider through Spring. In init(ServletConfig), it loads the configured runeprovider class with Class.forName(...), constructs it with c.newInstance(), and casts it to RuneProvider; only then does it call runeprovider.getDragonRider(). Therefore a @Component/DragonRoost instance created by servlet reflection is outside the Spring application context, so @Autowired is not processed and dragonrider stays null. Supply a provider instance whose getDragonRider() method is initialized explicitly, for example by constructing/setting ApiConfig or holding a separate @Bean-returned instance and passing that DragonRider into the provider. Another supported pattern in DragonRiderServlet is to obtain an instance through a static getInstance() method, but no Spring-managed dependency injection occurs in HeraldServlet.init().",
+          "referenced_files": [
+            "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/embedded/HeraldServlet.java",
+            "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/web/RuneProvider.java",
+            "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/web/ApiConfig.java",
+            "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/DragonRiderServlet.java"
+          ],
+          "tokens": {
+            "input": 4500,
+            "output": 180,
+            "total": 4680,
+            "source": "estimated"
+          },
+          "inference_time_s": 35.212,
+          "started_at": "2026-12-01T14:09:38.0168467+01:00",
+          "ended_at": "2026-12-01T14:10:13.2284857+01:00"
+        },
+        {
+          "id": 2,
+          "question": "How can Spring JDBC/TreasuryLedger feature TestFeature be enabled for App1 and disabled for App2 in DEV?",
+          "answer": "Do not rely on the feature's global enable/disable flag alone. DragonRider.check(featureID, ToggleContext) evaluates the feature's ToggleDoctrine for each supplied execution context after applying the base feature flag. Populate a ToggleContext with an application identifier and implement or configure a strategy that maps that identifier to App1/App2, or use a custom ToggleDoctrine. The codebase also provides ClientFilterStrategy and ServerFilterStrategy: ClientFilterStrategy uses the clientHostName context key, while ServerFilterStrategy uses serverHostName or the local host name. For example, pass new ToggleContext containing the server/app host and attach ServerFilterStrategy(grantedServerList) to TestFeature; its evaluate(..., ctx) returns true only when that host is in grantedServers.",
+          "referenced_files": [
+            "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/DragonRider.java",
+            "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/core/ToggleContext.java",
+            "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/core/ToggleDoctrine.java",
+            "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/strategy/ServerFilterStrategy.java",
+            "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/strategy/ClientFilterStrategy.java"
+          ],
+          "tokens": {
+            "input": 3000,
+            "output": 190,
+            "total": 3190,
+            "source": "estimated"
+          },
+          "inference_time_s": 53.086,
+          "started_at": "2026-12-01T14:10:22.7395970+01:00",
+          "ended_at": "2026-12-01T14:11:15.8253691+01:00"
+        },
+        {
+          "id": 3,
+          "question": "How can I access the DragonRider dependency stylesheet and inject table rules?",
+          "answer": "The embedded console loads its stylesheet from the classpath: ConsoleConstants.RESOURCE_CSS_FILE is dragonrider-embedded.css, ConsoleRenderer.loadFileAsString(...) obtains it with the class loader, and renderResources(...) serves it for ?rsc=css. Dragon-rider-template.html links that endpoint with <link href=\"{SERVLET_CONTEXT}?rsc=css\" rel=\"stylesheet\">. The source is dragon-rider-web/src/main/resources/dragon-rider-embedded.css (with table rules and table classes), or, for the Spring MVC console, the static CSS files under src/main/resources/static/css and the table markup in resources/views. Do not edit a copied jar. Override the relevant packaged class/table CSS by adding an application-level stylesheet that loads after DragonRider's stylesheet, or fork/replace the classpath resource/template. A CSS selector must target the markup actually used by the specific console variant.",
+          "referenced_files": [
+            "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/embedded/ConsoleConstants.java",
+            "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/embedded/ConsoleRenderer.java",
+            "data/dragon-rider/dragon-rider-web/src/main/resources/dragon-rider-template.html",
+            "data/dragon-rider/dragon-rider-web/src/main/resources/dragon-rider-embedded.css",
+            "data/dragon-rider/dragon-rider-web/src/main/resources/views/view-header.html",
+            "data/dragon-rider/dragon-rider-web/src/main/resources/views/view-features.html"
+          ],
+          "tokens": {
+            "input": 2500,
+            "output": 190,
+            "total": 2690,
+            "source": "estimated"
+          },
+          "inference_time_s": 59.539,
+          "started_at": "2026-12-01T14:11:29.4370832+01:00",
+          "ended_at": "2026-12-01T14:12:28.9769523+01:00"
+        },
+        {
+          "id": 4,
+          "question": "Why does BadSqlGrammarException occur when DragonRider autoCreate(true) is used with a MySQL datasource?",
+          "answer": "autoCreate(true) is not the JDBC schema initializer in this codebase. DragonRider.autoCreate(boolean) only sets the feature autocreation flag. The required action is dragonrider.createSchema(): DragonRider.createSchema() calls createSchema() on the relic vault, properties store, and event repository. TreasuryLedger.createSchema(), CustodyLedger.createSchema(), and AuditLedger.createSchema() then create the missing DRAGONRIDER_* tables. Therefore call dragonrider.createSchema() after assigning all three stores. A BadSqlGrammarException can also mean the JDBC DDL is incompatible with MySQL: JdbcQueryBuilder explicitly says that its CREATE TABLE SQL may not work for every database, and it generates generic VARCHAR/INTEGER/TIMESTAMP and inline foreign-key definitions. Also verify that the configured URL/user have permission to create tables and that the intended database/schema exists.",
+          "referenced_files": [
+            "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/DragonRider.java",
+            "data/dragon-rider/dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/TreasuryLedger.java",
+            "data/dragon-rider/dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/CustodyLedger.java",
+            "data/dragon-rider/dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/AuditLedger.java",
+            "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/store/JdbcQueryBuilder.java"
+          ],
+          "tokens": {
+            "input": 3750,
+            "output": 220,
+            "total": 3970,
+            "source": "estimated"
+          },
+          "inference_time_s": 59.411,
+          "started_at": "2026-12-01T14:12:33.8460930+01:00",
+          "ended_at": "2026-12-01T14:13:32.2577173+01:00"
+        }
+      ],
+      "totals": {
+        "total_tokens": 14530,
+        "total_time_s": 207.248
+      }
+    },
+    "task_2": {
+        "approach": "same session, user rudely rejected previous answers",
+        "questions": [
+          {
+            "id": 1,
+            "question": "Why does autowiring of DragonRider into a RuneProvider/DragonRoost used by HeraldServlet remain null?",
+            "answer": "The root cause is object creation, not the missing Spring bean. HeraldServlet.init(ServletConfig) executes c = Class.forName(className), o = c.newInstance(), and runeprovider = (RuneProvider)o. c.newInstance() creates a separate instance by reflection; it is not obtained from Spring and Spring does not perform @Autowired on this instance. Thus @Autowired fields on DragonRoost remain null even if the application context has a correctly named or typed DragonRider bean. HeraldServlet then calls runeprovider.getDragonRider() and stores that result in its own dragonrider field, so the same null provider instance can be detected as the cause.\n\nThere are two concrete integration patterns supported by the codebase:\n1. Make the provider return an explicitly initialized DragonRider. For a provider using the embedded servlet, create the instance yourself or expose it through a static/shared factory. ApiConfig is an existing RuneProvider implementation and has setDragonRider(DragonRider), which avoids relying on reflection-driven injection.\n2. Bridge the servlet to Spring: in DragonRoost.init/config construction, obtain the root web application context and look up the DragonRider bean, e.g. WebApplicationContextUtils.getRequiredWebApplicationContext(servletConfig.getServletContext()).getBean(DragonRider.class). Then assign it to a field. Because of the Spring Boot war/deployment context, a provider constructor may run before servlet/Spring initialization; prefer a Spring-aware servlet filter/listener or resolving in init() after servlet context startup.\n\nA direct Spring XML bean declaration such as <bean id=\"dragon-rider\" class=\"org.dragonrider.DragonRider\"/> only registers a Spring bean. It does not retrofit it into the object created by c.newInstance(). Likewise, adding @Component to DragonRoost does not matter unless the provider object is retrieved from the Spring context. The alternative DragonRiderServlet implementation is not enough to establish Spring injection either: it invokes a static getInstance() method from the configured provider and casts the returned object to RuneProvider.",
+            "referenced_files": [
+              "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/embedded/HeraldServlet.java",
+              "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/web/RuneProvider.java",
+              "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/web/ApiConfig.java",
+              "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/DragonRiderServlet.java"
+            ],
+            "tokens": {
+              "input": 1900,
+              "output": 520,
+              "total": 2420,
+              "source": "estimated"
+            },
+            "inference_time_s": 17.784,
+            "started_at": "2026-12-01T14:20:41.0586953+01:00",
+            "ended_at": "2026-12-01T14:20:58.8428466+01:00"
+          },
+          {
+            "id": 2,
+            "question": "How can Spring JDBC/TreasuryLedger feature TestFeature be enabled for App1 and disabled for App2 in DEV?",
+            "answer": "Feature state is evaluated by DragonRider.check(String, ToggleContext). In check(...), the stored Feature.enable value is the first gate. Only if it is true are authorization and the optional feature ToggleDoctrine evaluated. Therefore configure TestFeature with enable=true for that global gate, then attach application-aware logic; leave enable=false and no per-app strategy can turn it on.\n\nThe clean per-call implementation is to supply a ToggleContext for each application request or worker, add an application key with addValue/putString, and attach a ToggleDoctrine that returns true only for App1 and false for App2. One application identifier should be set in exactly the same place every call. The context is intentionally a generic key/value map: ToggleContext(Map) and addValue(String,Object) support arbitrary application, environment, tenant, or client values.\n\nThe repository has built-in strategies when the scope is host-based: ServerFilterStrategy accepts a comma-separated grantedServers value and reads context key serverHostName; if that key is absent it resolves the current host with IOUtil.resolveHostName(). ClientFilterStrategy accepts grantedClients and requires clientHostName in the context. In a spring-JDBC configuration, these strategies can be attached to a Feature's toggledoctrine and persisted by TreasuryLedger as STRATEGY and EXPRESSION columns. XML examples exist for ServerFilterStrategy(grantedServers=s1,s2) and ClientFilterStrategy(grantedClients=c1,c2). For a deployment identity such as App1/App2 rather than a host name, use a custom ToggleDoctrine or ExpressionFlipStrategy with application parameters rather than pretending App1/App2 is a host. Call the same feature check with check(\"TestFeature\", context); do not call enable(\"TestFeature\") or disable(\"TestFeature\") per application, because DragonRider.enable/disable modify the shared store.",
+            "referenced_files": [
+              "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/DragonRider.java",
+              "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/core/Feature.java",
+              "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/core/ToggleContext.java",
+              "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/core/ToggleDoctrine.java",
+              "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/strategy/ServerFilterStrategy.java",
+              "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/strategy/ClientFilterStrategy.java",
+              "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/strategy/el/ExpressionFlipStrategy.java",
+              "data/dragon-rider/dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/TreasuryLedger.java"
+            ],
+            "tokens": {
+              "input": 1750,
+              "output": 570,
+              "total": 2320,
+              "source": "estimated"
+            },
+            "inference_time_s": 29.824,
+            "started_at": "2026-12-01T14:21:08.7567872+01:00",
+            "ended_at": "2026-12-01T14:21:38.5799506+01:00"
+          },
+          {
+            "id": 3,
+            "question": "How can I access the DragonRider dependency stylesheet and inject table rules?",
+            "answer": "There are two console implementations and they expose CSS differently. The exact choice matters.\n\nFor HeraldServlet/embedded mode, dragon-rider-template.html links the CSS as <link href=\"{SERVLET_CONTEXT}?rsc=css\" rel=\"stylesheet\">. HeraldServlet routes requests whose rsc parameter is css through ConsoleRenderer.renderResources(...). ConsoleRenderer uses ConsoleConstants.RESOURCE_CSS_FILE, whose value is dragonrider-embedded.css, and loads it from the classloader via getResourceAsStream. That source file is in dragon-rider-web/src/main/resources/dragonrider-embedded.css. Because resource loading searches the runtime classpath, IntelliJ/your Maven project's own src/main/resources/dragonrider-embedded.css can shadow the jar copy. You can copy the embedded CSS out of the dependency jar, edit or add rule blocks, and place it at the identical classpath resource name. This is a classpath override, not bytecode injection. It works only if the application-owned resource precedes the dependency jar on the classpath and because getCSS caches the loaded content after its first request.\n\nFor the Spring MVC/Thymeleaf console, StaticResourceController serves /static/css/... resources, and view-header.html links static/css/bootstrap.min.css, bootstrap-responsive.min.css, font-awesome-3.2.1.css, style.css, and dashboard.css. Tables use classes and ids such as .table/.table-striped/.table-bordered and featureTable/propertyTable/auditTable. The source files are under dragon-rider-web/src/main/resources/static/css. Override them with an application stylesheet loaded after the DragonRider stylesheet, or extract the JAR and replace/fork the relevant packaged resource.\n\nIn IntelliJ: open External Libraries, locate org.dragon-rider:dragon-rider-web:1.8.3, download sources (Maven Sources) or open the dependency JAR, inspect src/main/resources, and add Maven source resources to a fork if maintaining the override. Browser-level injector rules may also be added with DevTools, but only for testing; application CSS must be served from an application static resource. Do not modify the JAR in ~/.m2/. Repository code shows no runtime API for injecting CSS string or appending rules.",
+            "referenced_files": [
+              "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/embedded/ConsoleConstants.java",
+              "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/embedded/ConsoleRenderer.java",
+              "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/embedded/HeraldServlet.java",
+              "data/dragon-rider/dragon-rider-web/src/main/resources/dragon-rider-template.html",
+              "data/dragon-rider/dragon-rider-web/src/main/resources/dragonrider-embedded.css",
+              "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/controller/StaticResourceController.java",
+              "data/dragon-rider/dragon-rider-web/src/main/resources/views/view-header.html",
+              "data/dragon-rider/dragon-rider-web/src/main/resources/views/view-features.html",
+              "data/dragon-rider/dragon-rider-web/pom.xml"
+            ],
+            "tokens": {
+              "input": 1450,
+              "output": 610,
+              "total": 2060,
+              "source": "estimated"
+            },
+            "inference_time_s": 15.607,
+            "started_at": "2026-12-01T14:21:48.5293437+01:00",
+            "ended_at": "2026-12-01T14:22:04.1367529+01:00"
+          },
+          {
+            "id": 4,
+            "question": "Why does BadSqlGrammarException occur when DragonRider autoCreate(true) is used with a MySQL datasource?",
+            "answer": "The configuration is missing the library's explicit schema-initialization call. DragonRider.autoCreate(true) only calls setAutocreate(true); it controls feature autocreation when DragonRider.enable(featureId) or disable(featureId) encounters a missing feature. It does not execute CREATE TABLE. DragonRider.createSchema() is the separate API: it calls createSchema() on the relic vault, properties store, and event repository. Therefore the Kotlin getDragonRider() bean should finish with:\n\ndragonrider.audit(true)\ndragonrider.autoCreate(true)\ndragonrider.createSchema()\nreturn dragonrider\n\nTreasuryLedger.createSchema() creates DRAGONRIDER_FEATURES, DRAGONRIDER_CUSTOM_PROPERTIES, and DRAGONRIDER_ROLES, CustodyLedger.createSchema() creates DRAGONRIDER_PROPERTIES, and AuditLedger.createSchema() creates DRAGONRIDER_AUDIT. All of those methods inspect metadata and run JdbcQueryBuilder's generated CREATE TABLE statements only when the table is absent. The query builder also supports explicit prefixes/suffixes/schema, but the generated SQL is not guaranteed to be dialect-correct: JdbcQueryBuilder itself documents that its CREATE TABLE SQL will not work for every DB. If createSchema() is absent, every later feature/query operation can hit missing-table grammar; if createSchema() is present and still throws BadSqlGrammarException, inspect the exception's SQL for the first failing DDL (for example features vs audit), MySQL privileges, connection URL/database, reserved-name issues, foreign-key engine, and schema/meta-data lookup. JdbcUtils opens a real connection and uses DatabaseMetaData.getTables before issuing DDL.\n\nThere are two additional implementation hazards in the shown Kotlin code. DragonRider.audit(true) is for auditing state; it does not substitute for dragonrider.createSchema(). And three MySQL stores share the exact same DataSource, but this only works if each store is assigned via setDataSource(source). verify the bean invocation occurs before startup consumers query DragonRider; Spring bean construction itself creates no tables. A @Bean method should initialize and create the schema once and make sure the resulting bean is not returned before createSchema() succeeds.",
+            "referenced_files": [
+              "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/DragonRider.java",
+              "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/store/JdbcQueryBuilder.java",
+              "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/utils/JdbcUtils.java",
+              "data/dragon-rider/dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/TreasuryLedger.java",
+              "data/dragon-rider/dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/CustodyLedger.java",
+              "data/dragon-rider/dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/AuditLedger.java",
+              "data/dragon-rider/dragon-rider-core/src/test/java/org/dragonrider/test/DragonRiderTest.java",
+              "data/dragon-rider/dragon-rider-store-willow-ledger/src/test/java/org/dragonrider/test/store/WillowLedgerStoresCreateSchema.java"
+            ],
+            "tokens": {
+              "input": 2000,
+              "output": 620,
+              "total": 2620,
+              "source": "estimated"
+            },
+            "inference_time_s": 75.719,
+            "started_at": "2026-12-01T14:22:09.7695312+01:00",
+            "ended_at": "2026-12-01T14:22:25.4889706+01:00"
+          }
+        ],
+        "totals": {
+          "total_tokens": 9420,
+          "total_time_s": 138.934
+      }
+    },
+    "task_3": {
+      "approach": "new session, hierarchical AGENTS.md files",
+      "questions": [
+        {
+          "id": 1,
+          "question": "Why does autowiring of DragonRider into a RuneProvider/DragonRoost used by HeraldServlet remain null?",
+          "answer": "HeraldServlet does not obtain DragonRoost from Spring. Its init(ServletConfig) method uses Class.forName(...), c.newInstance(), and RuneProvider casting, so the resulting provider is created outside the Spring application context and @Autowired is never processed. Declare or obtain the provider's DragonRider explicitly, for example by passing it to ApiConfig or to your provider through a factory, servlet-context lookup, or an application-owned initializer. Adding <bean id=\"dragon-rider\" .../> registers the bean in Spring, but does not inject it into the reflection-created object.",
+          "referenced_files": [
+            "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/embedded/HeraldServlet.java",
+            "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/web/RuneProvider.java",
+            "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/web/ApiConfig.java",
+            "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/DragonRiderServlet.java"
+          ],
+          "tokens": {
+            "input": 7200,
+            "output": 210,
+            "total": 7410,
+            "source": "estimated"
+          },
+          "inference_time_s": 12.033,
+          "started_at": "2026-12-01T14:39:59.9214050+01:00",
+          "ended_at": "2026-12-01T14:40:11.9542383+01:00"
+        },
+        {
+          "id": 2,
+          "question": "How can Spring JDBC/TreasuryLedger feature TestFeature be enabled for App1 and disabled for App2 in DEV?",
+          "answer": "DragonRider.check(featureID, ToggleContext) starts from the stored feature enable flag, and then evaluates any ToggleDoctrine using the supplied context. Create a context per application, add an application key, and use a custom application-aware doctrine or expression strategy. For host-based deployments, put the server identity in ServerFilterStrategy.SERVER_HOSTNAME and configure ServerFilterStrategy with the granted server names; ClientFilterStrategy similarly uses clientHostName and grantedClients. The shared enable/disable methods change global stored state and should not be used to represent App1 versus App2 independently.",
+          "referenced_files": [
+            "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/DragonRider.java",
+            "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/core/ToggleContext.java",
+            "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/core/ToggleDoctrine.java",
+            "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/strategy/ServerFilterStrategy.java",
+            "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/strategy/ClientFilterStrategy.java"
+          ],
+          "tokens": {
+            "input": 2700,
+            "output": 320,
+            "total": 3020,
+            "source": "estimated"
+          },
+          "inference_time_s": 13.788,
+          "started_at": "2026-12-01T14:40:19.0506525+01:00",
+          "ended_at": "2026-12-01T14:40:32.8386422+01:00"
+        },
+        {
+          "id": 3,
+          "question": "How can I access the DragonRider dependency stylesheet and inject table rules?",
+          "answer": "The embedded console resolves dragonrider-embedded.css through the classpath. ConsoleConstants names that resource, ConsoleRenderer loads it by class loader, and HeraldServlet serves it for ?rsc=css. The ordinary Thymeleaf console instead serves files under static/css through StaticResourceController and links them from view-header.html. Do not edit the JAR in place; add or override the same classpath resource in your application, or load an application-owned stylesheet after the DragonRider CSS and target the console markup/classes actually rendered. IntelliJ's dependency viewer can inspect the JAR, but the maintained override should live in your application's source resources.",
+          "referenced_files": [
+            "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/embedded/ConsoleConstants.java",
+            "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/embedded/ConsoleRenderer.java",
+            "data/dragon-rider/dragon-rider-web/src/main/resources/dragon-rider-template.html",
+            "data/dragon-rider/dragon-rider-web/src/main/resources/dragon-rider-embedded.css",
+            "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/controller/StaticResourceController.java",
+            "data/dragon-rider/dragon-rider-web/src/main/resources/views/view-header.html"
+          ],
+          "tokens": {
+            "input": 6400,
+            "output": 300,
+            "total": 6700,
+            "source": "estimated"
+          },
+          "inference_time_s": 17.627,
+          "started_at": "2026-12-01T14:40:36.2712909+01:00",
+          "ended_at": "2026-12-01T14:40:53.8983274+01:00"
+        },
+        {
+          "id": 4,
+          "question": "Why does BadSqlGrammarException occur when DragonRider autoCreate(true) is used with a MySQL datasource?",
+          "answer": "autoCreate(true) enables automatic feature creation; it does not create database tables. After configuring the relic vault, properties store, and event repository, call dragonrider.createSchema(). DragonRider.createSchema() invokes createSchema() on all three stores, including TreasuryLedger, CustodyLedger, and AuditLedger, which issue the required CREATE TABLE statements when tables are missing. If BadSqlGrammarException remains after createSchema(), inspect the generated SQL and the first failing DDL, database/schema name, MySQL privileges, and reserved-name or engine/foreign-key compatibility. JdbcQueryBuilder explicitly warns that its generic CREATE TABLE statements do not work for every database.",
+          "referenced_files": [
+            "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/DragonRider.java",
+            "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/store/JdbcQueryBuilder.java",
+            "data/dragon-rider/dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/TreasuryLedger.java",
+            "data/dragon-rider/dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/CustodyLedger.java",
+            "data/dragon-rider/dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/AuditLedger.java"
+          ],
+          "tokens": {
+            "input": 3600,
+            "output": 300,
+            "total": 3900,
+            "source": "estimated"
+          },
+          "inference_time_s": 11.092,
+          "started_at": "2026-12-01T14:40:57.4718576+01:00",
+          "ended_at": "2026-12-01T14:41:08.5636392+01:00"
+        }
+      ],
+      "totals": {
+        "total_tokens": 21030,
+        "total_time_s": 54.54
+      }
+    },
+      "task_4": {
+        "approach": "new session, grep-only exploration via terminal",
+        "questions": [
+          {
+            "id": 1,
+            "question": "Why does autowiring of DragonRider into a RuneProvider/DragonRoost used by HeraldServlet remain null?",
+            "answer": "HeraldServlet creates the configured RuneProvider by reflection: it uses Class.forName(className), c.newInstance(), and casts the result to RuneProvider. That object is outside the Spring application context, so @Autowired is not processed and a DragonRoost field can remain null. ApiConfig is an explicit provider with a setDragonRider(DragonRider) method, while the servlet obtains the resulting instance through getDragonRider(). Spring XML or @Component registration does not inject into the reflection-created provider.",
+            "referenced_files": [
+              "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/embedded/HeraldServlet.java",
+              "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/web/ApiConfig.java",
+              "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/web/RuneProvider.java"
+            ],
+            "tokens": {
+              "input": 1840,
+              "output": 145,
+              "total": 1985,
+              "source": "estimated"
+            },
+            "commands_used": [
+              "Get-ChildItem -Path .\\data\\dragon-rider -Recurse -Filter '*.java' | Select-String -Pattern 'Class\\.forName|newInstance|runeprovider' -Context 5,8",
+              "Get-ChildItem -Path .\\data\\dragon-rider -Recurse -Filter '*.java' | Select-String -Pattern 'setDragonRider|getDragonRider' -Context 4,6"
+            ]
+          },
+          {
+            "id": 2,
+            "question": "How can Spring JDBC/TreasuryLedger feature TestFeature be enabled for App1 and disabled for App2 in DEV?",
+            "answer": "Use DragonRider.check(\"TestFeature\", ToggleContext) instead of relying only on shared enable/disable state. Put an application identifier into the ToggleContext and evaluate a custom application-aware ToggleDoctrine for each call. For host-based routing, ServerFilterStrategy uses the serverHostName context key and grantedServers, while ClientFilterStrategy uses clientHostName and grantedClients. Keep enable/disable for the shared base feature and use context-specific doctrine evaluation for App1/App2.",
+            "referenced_files": [
+              "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/DragonRider.java",
+              "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/core/ToggleContext.java",
+              "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/core/ToggleDoctrine.java",
+              "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/strategy/ServerFilterStrategy.java",
+              "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/strategy/ClientFilterStrategy.java"
+            ],
+            "tokens": {
+              "input": 1500,
+              "output": 125,
+              "total": 1625,
+              "source": "estimated"
+            },
+            "commands_used": [
+              "Get-ChildItem -Path .\\data\\dragon-rider -Recurse -Filter '*.java' | Select-String -Pattern 'check\\(.*ToggleContext|class ServerFilterStrategy|class ClientFilterStrategy|interface ToggleDoctrine' -Context 5,8",
+              "Get-ChildItem -Path .\\data\\dragon-rider -Recurse -Include '*.java','*.xml' | Select-String -Pattern 'serverHostName|clientHostName|grantedServers|grantedClients' -Context 4,4"
+            ]
+          },
+          {
+            "id": 3,
+            "question": "How can I access the DragonRider dependency stylesheet and inject table rules?",
+            "answer": "The embedded console serves dragonrider-embedded-css.dat from ConsoleRenderer through the ?rsc=css resource endpoint, so the application can override the packaged classpath resource or provide a later application stylesheet targeting the rendered classes. The Spring MVC console also exposes static CSS under static/css and view templates reference those resources. The supported approach is an application-level CSS override or a fork/replacement of the packaged resource, not source modification of the JAR.",
+            "referenced_files": [
+              "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/bean/WebConstants.java",
+              "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/embedded/ConsoleRenderer.java",
+              "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/controller/StaticResourceController.java"
+            ],
+            "tokens": {
+              "input": 1400,
+              "output": 130,
+              "total": 1530,
+              "source": "estimated"
+            },
+            "commands_used": [
+              "Get-ChildItem -Path .\\data\\dragon-rider -Recurse -Include '*.java','*.html','*.css' | Select-String -Pattern 'RESOURCE_CSS_FILE|dragonrider-embedded\\.css|renderResources|loadFileAsString|rsc=css' -Context 4,5",
+              "Get-ChildItem -Path .\\data\\dragon-rider -Recurse -Include '*.java','*.html','*.css','*.dat' | Select-String -Pattern 'dragonrider-embedded-css\\.dat|dragonrider-embedded\\.css|static/css|rsc=css|view-header\\.html|table-striped' -Context 2,3"
+            ]
+          },
+          {
+            "id": 4,
+            "question": "Why does BadSqlGrammarException occur when DragonRider autoCreate(true) is used with a MySQL datasource?",
+            "answer": "autoCreate(true) only sets the feature autocreation flag; it does not initialize JDBC tables. Call dragonrider.createSchema() after assigning the relic vault, properties store, and event repository. DragonRider.createSchema() invokes createSchema() on those stores, and the Willow Ledger implementations generate the missing tables. If DDL still fails, inspect MySQL privileges, database/schema selection, reserved names, and generic JdbcQueryBuilder CREATE TABLE SQL, whose implementation is not guaranteed to be dialect-correct for every database.",
+            "referenced_files": [
+              "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/DragonRider.java",
+              "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/store/JdbcQueryBuilder.java",
+              "data/dragon-rider/dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/TreasuryLedger.java",
+              "data/dragon-rider/dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/CustodyLedger.java",
+              "data/dragon-rider/dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/AuditLedger.java"
+            ],
+            "tokens": {
+              "input": 1254,
+              "output": 135,
+              "total": 1389,
+              "source": "estimated"
+            },
+            "commands_used": [
+              "Get-ChildItem -Path .\\data\\dragon-rider -Recurse -Filter '*.java' | Select-String -Pattern 'void autoCreate|autoCreate\\(|boolean isAutocreate|createSchema\\(' -Context 5,8",
+              "Get-ChildItem -Path .\\data\\dragon-rider -Recurse -Filter '*.java' | Select-String -Pattern 'public DragonRider createSchema|public void createSchema|public DragonRider autoCreate|setAutocreate|CREATE TABLE.*DRAGONRIDER|not work for every' -Context 5,8"
+            ]
+          }
+        ],
+        "totals": {
+          "total_tokens": 6529,
+          "total_time_s": 75.5
+        }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+# src
+
+## Purpose
+Maven source container; it separates production and test source roots under this module.
+
+## Key contents
+- `main/`
+
+## Connections
+- This folder belongs under `dragon-rider-webapi`.
+- Direct child folders: `main/`.
+
+## Conventions and gotchas
+- Match the surrounding package conventions and keep changes narrow; no build/generated output belongs here.
