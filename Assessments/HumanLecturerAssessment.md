@@ -61,3 +61,31 @@
 ## Task 3
 - Awarded: 2b
 - Commentary: at the beginning of report you mention that working with skill was faster - great, this is the expected outcome - you do not need to tell your harness everything, because it is already told in the skills, so you should be able to communicate even complex things plainly; the fact that you see more quality in output means that this concrete skill is of good quality - your LLM understood what skill needs to be like for it to be helpful to it; skills are usually made in english (it is of course allright to make them Slovak if you communicate in Slovak and want to create Slovak artifacts), because Slovak comes with one disadvantage - your harness will sometimes search for relevant files (skills included) with grep and similar tools, Slovak complicates it because of our extra characters (áčľľťžýáí...) and rich morphology (sklonovanie, ...) - hard to grep a word when it has 10+ forms -> but good that you mitigate this by including description in English; the habit of storing completed (complex) tasks/sessions as skills and reusing them can help you create your own personal toolbox you can rely on
+
+# Week 06 Implementation
+- Awarded: 4.5b out of 5b
+- Commentary: Breakdown below
+
+## Task 1
+- Awarded: 0.5b
+- Commentary: right, terminal 'git' commands is the most straightforward option
+
+## Task 2
+- Awarded: 1b
+- Commentary: applying AST-based parsing is exactly what I hoped to see; fallback to line-based chunking in case of long methods is nice - and you correctly employ overlap between neighbouring chunks to avoid contextual information loss
+
+## Task 3
+- Awarded: 1.5b
+- Commentary: small local model is adequate for this task - running big ones might be impossible on some devices; embedding meta information in addition to the code is nice - careful about possible positive bias towards files on the same subpath; it would have been nice to see a vector database here
+
+## Task 4
+- Awarded: 0.5b
+- Commentary: cosine is default, but more often than not, it works the best
+
+## Task 5
+- Awarded: 1b
+- Commentary: it's absolutely allright that not all tests pass - we used vector similarity retrieval to try it as it is a popular option; but in context of implementing a method in existing repository maybe retrieval based on detected dependencies would have been more helpful - the LLM would see the Money class
+
+## Bonus 1
+- Awarded: 0b
+- Commentary: nothing submitted
