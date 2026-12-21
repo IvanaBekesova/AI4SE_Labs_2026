@@ -123,3 +123,23 @@
 
 ## Task 10 - Bonus: typical LLM workflow
 - Awarded: 0b
+
+
+# Week 09 Large Repository
+- Awarded: 5b out of 5b
+- Commentary: cool that the rude worked the best for you, and your observations seem to meet the expected outcomes, which means that your setup is sensitive to applied approaches (nice for experimenting); the rude mostly helps when your agent jams and refuses to respect some rules or constraints (recently, mine refused to stop trying to access external directories despite repeated instructions not to until I wrote 'F*ck!!!'); the grep search is more commonly utilized to search docs/ or similar subfolders, as well as to discover relevant skills; the experiment's size/relevance is limited and therefore may not be reflective of how these approaches work in practice, the assignment was trying to be mindful of your tokens, hopefully you will keep these approaches in mind in future
+
+## Task 1 - Basic
+- Awarded: 1b
+
+## Task 2 - Rude
+- Awarded: 1b
+
+## Task 3 - Hierarchic Agents.md
+- Awarded: 1b
+
+## Task 4 - Hierarchic Agents.md + Grep
+- Awarded: 1b
+
+## Task 5 - Comparison
+- Awarded: 1b
