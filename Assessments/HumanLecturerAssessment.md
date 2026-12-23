@@ -21,11 +21,11 @@
 - Commentary: I appreciate that this report was apparently not AI-generated; we are however missing graphs (my favorite are violin plots - you see distribution of data, quartiles, and median all in one graph) and statistical significance comparison (you need statistical tests to determine normality of data samples, then tests to determine data significance of differences between data samples)
 
 # Week 04 Requirements
-- Awarded: b out of 5b
+- Awarded: 5b out of 5b
 - Commentary: Breakdown below
 
 ## Task 1
-- Awarded: b
+- Awarded: 5b
 - Commentary: cool that you found and generated the LangGraph's diagram of network topology; maybe prompts would be easier to manage in some text/JSON files rather than .py file; nice that you separate graph declaration and implementation of is nodes into separate files; I had not known the could/should/... scale had an actual name (Moscow), thanks for this; deterministic trace and coverage are cool (and attempt to catch hallucinated ids - if you're curious check 'ChatGPT is bullshit' paper about hallucination vs. bullshit commentary on naming made-up output); per-role LLM config is nice, along with reasoning/hints for model choice; overall, your network seems very elaborate
 - Breakdown:
 
